@@ -135,12 +135,15 @@ Verified on this machine:
   response, exposure page.
 - `dotnet build` of the API and solution, `ng build` (436 kB initial bundle).
 - `dotnet test`: 33 unit + 31 integration tests pass.
+- ISO currency display in a browser, after the change to `currencyDisplay: 'code'`: the
+officer dashboard showed `AUD 42,000.00`, the exposure table showed `AUD`, `HKD`, `MYR`,
+`SGD` and `THB` codes and `IDR 45,000` with no decimals, every claim list showed the code of
+its own market, and claim detail showed `AUD 42,000.00`, `AUD 11,000.00` and
+`AUD 11,000.00 · 04 Nov 2026`. No `$` symbol appeared.
 
 Not verified:
 
 - `docker compose up` (Docker not installed here).
-- The final switch of money formatting to ISO currency codes was built but not re-checked in
-  a browser.
 - Accessibility audit, load testing and multiple API instances.
 
 ## 5. Troubleshooting

@@ -91,7 +91,9 @@ The UI says the totals are not FX converted. A single number without that note w
 misleading.
 
 **Check.** `ng build` passed (436 kB initial). Pages were opened in a browser with seeded
-data. The later change to `currencyDisplay: 'code'` was built but not re-checked visually.
+data. I re-checked the later change to `currencyDisplay: 'code'` in the browser: the officer
+dashboard showed `AUD 42,000.00`, the exposure table showed a code on each market row, claim
+detail showed `AUD 11,000.00 · 04 Nov 2026`, and no `$` symbol appeared.
 
 ### 5. Tests
 
@@ -141,7 +143,7 @@ untested. The database reset was verified: the API log said
 | Integration tests (31) | Passed |
 | Angular production build | Passed |
 | API end-to-end script (44 checks) | Passed |
-| Browser walkthrough of main pages | Passed before the currency-format tweak |
+| Browser walkthrough of main pages | Passed, including the ISO currency display |
 | Database reset and reseed | Passed |
 | Docker Compose | Not run (Docker unavailable) |
 | Accessibility, load, multi-instance | Not tested |
