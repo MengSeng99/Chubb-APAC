@@ -18,8 +18,11 @@ All people, policies, claims and incidents in the demonstration data are fiction
 
 ## Repository layout
 
+The project is the repository root, so these paths start at the folder that holds
+`Chubb.ClaimsPlatform.sln`.
+
 ```
-Chubb.ClaimsPlatform/
+.
 ├── backend/
 │   ├── Claims.API/            HTTP endpoints, authentication, middleware, Swagger
 │   ├── Claims.Application/    Commands, queries, validators, DTOs, access rules

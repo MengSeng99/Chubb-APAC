@@ -30,10 +30,9 @@ Open <http://localhost:4200>. The login page shows the API address and one-click
 account buttons. All passwords are `Chubb@2026`.
 
 If the database was used in an earlier session and you want the exact seeded numbers, reset
-it first:
+it first from the repository root (the folder that holds `Chubb.ClaimsPlatform.sln`):
 
 ```bash
-cd Chubb.ClaimsPlatform
 DOTNET_ROLL_FORWARD=LatestMajor dotnet ef database drop -f \
   -p backend/Claims.Infrastructure -s backend/Claims.API
 rm -rf backend/Claims.API/storage
@@ -153,4 +152,4 @@ Not verified:
 | Login fails from the portal | API is not running on port 5080, or the browser is not on port 4200 (CORS) |
 | 500 with `UnflushedBytes` in tests | Test project is on net8.0; use net9.0 as committed, or run on a .NET 8 runtime |
 | Old demo data | Drop the database and storage folder, then restart the API |
-| `dotnet ef` not found | Run from `Chubb.ClaimsPlatform` so the local tool manifest applies |
+| `dotnet ef` not found | Run from the repository root so the local tool manifest applies |

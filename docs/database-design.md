@@ -156,10 +156,10 @@ Seeded statuses per market:
 
 The initial migration is
 `backend/Claims.Infrastructure/Persistence/Migrations/20261213153449_InitialCreate.cs`.
-The API applies it at start when `Database:AutoMigrate` is true.
+The API applies it at start when `Database:AutoMigrate` is true. Run these commands from the
+repository root (the folder that holds `Chubb.ClaimsPlatform.sln`).
 
 ```bash
-cd Chubb.ClaimsPlatform
 DOTNET_ROLL_FORWARD=LatestMajor dotnet ef migrations add <Name> \
   -p backend/Claims.Infrastructure -s backend/Claims.API
 DOTNET_ROLL_FORWARD=LatestMajor dotnet ef database update \
