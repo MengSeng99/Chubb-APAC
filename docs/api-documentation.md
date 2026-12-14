@@ -211,6 +211,29 @@ Multipart form with a `file` field. Allowed: `.pdf`, `.jpg`, `.jpeg`, `.png`, `.
 10 MB. Uploads are refused on rejected or settled claims. The file is stored on the server
 disk; the download endpoint streams it with the original file name.
 
+`POST /api/claims/{id}/documents` returns `201`:
+
+```json
+{
+  "id": "…",
+  "fileName": "repair-quote.pdf",
+  "contentType": "application/pdf",
+  "sizeBytes": 24810,
+  "uploadedById": "…",
+  "uploadedByName": "Priya Nair",
+  "uploadedAtUtc": "2026-12-14T09:12:00Z"
+}
+```
+
+`GET /api/claims/{id}/documents` returns an array of the same object. A rejected extension
+returns `400` with `errors.file`. `GET /api/claims/{id}/documents/{documentId}/download`
+returns the bytes with the stored content type and the original file name.
+
+### Health
+
+`GET /health` is anonymous and returns `{ "status": "ok", "utcNow": "…" }`. It is not an
+authorised endpoint and does not test the database.
+
 ## Dashboard
 
 Roles: Claims officer and Manager only. A claimant receives `403`.

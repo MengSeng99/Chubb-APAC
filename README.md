@@ -6,6 +6,24 @@ Managers see portfolio-wide counts and exposure.
 
 All people, policies, claims and incidents in the demonstration data are fictional.
 
+## Assessment objectives
+
+This repository is the submission for the Chubb APAC Fullstack Developer technical
+assessment. It aims to show:
+
+- a modular monolith with a clear separation between transport, application, domain and
+  infrastructure code;
+- a claim workflow with real business rules: submission, assignment, information requests,
+  assessment, decision and settlement;
+- role-based and row-level authorisation, so a claimant sees only their claims and an officer
+  only their market;
+- operational reporting, including exposure by market, without hiding that currencies differ;
+- asynchronous event handling through a transactional outbox;
+- automated tests at unit and API level, and documentation of what was and was not verified.
+
+The implementation choices are recorded in [`docs/technical-decisions.md`](docs/technical-decisions.md).
+Limitations are listed below and are not hidden.
+
 ## Stack
 
 | Part | Technology |
@@ -48,6 +66,29 @@ The project is the repository root, so these paths start at the folder that hold
 This machine has the .NET 9 runtime but not the .NET 8 runtime. Every backend command below
 therefore sets `DOTNET_ROLL_FORWARD=LatestMajor`. On a machine with .NET 8 installed, you can
 omit it.
+
+## Installation
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/MengSeng99/Chubb-APAC.git
+cd Chubb-APAC
+
+# 2. Restore backend packages and the local dotnet-ef tool
+DOTNET_ROLL_FORWARD=LatestMajor dotnet restore Chubb.ClaimsPlatform.sln
+DOTNET_ROLL_FORWARD=LatestMajor dotnet tool restore
+
+# 3. Install the portal packages
+cd frontend/claims-portal
+npm install
+cd ../..
+```
+
+The repository root is the folder that holds `Chubb.ClaimsPlatform.sln`. Every command in
+this README starts from that folder unless it says otherwise.
+
+Optional: copy `.env.example` to `.env` if you plan to use Docker Compose or want to override
+the JWT key and the SQL Server password. The file contains placeholders only.
 
 ## Run locally
 
@@ -128,6 +169,11 @@ For other environments set these values with environment variables:
 | `Storage__RootPath` | Folder for uploaded claim documents |
 | `Database__AutoMigrate` | `true` to migrate and seed at start-up |
 
+The API refuses to start if `Jwt:Key` is missing or shorter than 32 characters. The
+development key in `appsettings.Development.json` exists only so the demo runs with one
+command. It is not a production secret, and the code never uses it outside the Development
+environment. For any other environment, set `Jwt__Key` yourself.
+
 Uploaded files are stored on the local disk under `backend/Claims.API/storage` and are
 excluded from Git.
 
@@ -159,6 +205,20 @@ verified.
 - Optimistic concurrency uses SQL Server `rowversion`; the client never sends it back.
 - No refresh tokens, password reset, user administration or audit export.
 - Accessibility was considered (labels, focus states, table headers) but not audited.
+
+## Security notes
+
+- Passwords are stored as PBKDF2 hashes with a per-user salt. Plain passwords are never
+  stored or returned.
+- Login returns the same `401` message for an unknown email and a wrong password.
+- Role checks sit on the controllers, and row-level checks sit in the handlers. Hiding a
+  button in the portal is never the only control.
+- The API accepts no user id from the client as identity; it reads the validated JWT.
+- Uploads are limited by extension (`.pdf`, `.jpg`, `.jpeg`, `.png`, `.docx`) and size
+  (10 MB), and are refused on rejected or settled claims.
+- `docker-compose.yml` ships demonstration defaults for the SQL Server password and the JWT
+  key. Override `MSSQL_SA_PASSWORD` and `JWT_KEY` in a local `.env` before any shared use.
+- This is a demonstration system: there is no TLS setup, no rate limiting and no virus scan.
 
 ## Documentation
 

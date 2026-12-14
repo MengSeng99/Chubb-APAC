@@ -31,6 +31,36 @@ interfaces declared in Application (`IApplicationDbContext`, `ITokenService`,
 `IPasswordHasher`, `IFileStorage`, `IDateTimeProvider`, `IClaimNumberGenerator`) and is
 composed in `Program.cs`. Domain has no EF Core or ASP.NET references.
 
+```mermaid
+flowchart LR
+    subgraph Browser["Browser"]
+        SPA["Angular 19 portal<br/>standalone components, guards, signals"]
+    end
+
+    subgraph Backend[".NET 8 Web API"]
+        API["Claims.API<br/>controllers, JWT, middleware, Swagger"]
+        APP["Claims.Application<br/>MediatR handlers, validators, access rules"]
+        DOM["Claims.Domain<br/>Claim aggregate, lifecycle rules"]
+    end
+
+    subgraph Infrastructure["Claims.Infrastructure"]
+        EF["EF Core 8 DbContext"]
+        FILES["Local file storage"]
+        OUTBOX["OutboxPublisher<br/>hosted service, 3 s poll"]
+    end
+
+    DB[("SQL Server<br/>ChubbClaims")]
+
+    SPA -->|"REST + Bearer JWT"| API
+    API --> APP --> DOM
+    APP --> EF
+    EF --> DB
+    APP --> FILES
+    EF -.->|"outbox rows in the same transaction"| OUTBOX
+    OUTBOX -->|"Notification rows"| DB
+    SPA -->|"GET /api/notifications"| API
+```
+
 ## 3. Request pipeline
 
 ```
@@ -49,6 +79,34 @@ Angular component
 Reads use `AsNoTracking` projections. Writes load the aggregate with children, call domain
 methods and save once. There is no generic repository: handlers use the EF Core query surface
 directly, which keeps the assessment code small and reviewable.
+
+The same path for one workflow action:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Officer (Angular)
+    participant C as ClaimsController
+    participant V as ValidationBehaviour
+    participant H as Command handler
+    participant A as Claim aggregate
+    participant S as ClaimsDbContext
+    participant O as OutboxPublisher
+
+    U->>C: POST /api/claims/{id}/assessment
+    C->>V: MediatR Send(command)
+    V-->>C: valid, or 400 ProblemDetails
+    V->>H: Handle(command)
+    H->>H: ClaimAccessRules.CanManageWorkflow
+    H->>A: RecordAssessment(...)
+    A->>A: check status, add history, raise event
+    H->>S: SaveChangesAsync (claim + history + outbox row)
+    S-->>H: committed
+    H-->>U: 200 ClaimDetailDto
+    Note over O,S: later poll
+    O->>S: read unprocessed outbox rows
+    O->>S: insert Notification, mark processed
+```
 
 ## 4. Claim lifecycle
 

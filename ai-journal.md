@@ -18,6 +18,41 @@ The most important rule I kept: do not report a feature or a test as working unt
 been executed and the output seen. Several claims in this journal are marked unverified for
 that reason.
 
+This journal is a record of decisions and evidence, not a chat transcript. The tool does not
+keep verbatim prompts, so where a detail of the conversation is uncertain I say so rather
+than reconstructing it.
+
+## What I accepted, changed and rejected
+
+| Area | Suggestion | Outcome | Reason |
+| --- | --- | --- | --- |
+| Project layout | Four projects: API, Application, Domain, Infrastructure | Accepted | The brief asks for a modular monolith with visible boundaries |
+| Mapping | AutoMapper for DTOs | Rejected | Small DTOs, and two needs a second query for names; explicit mapping is easier to review |
+| Data access | Generic repository over EF Core | Rejected | It hides EF features and adds a layer with no behaviour |
+| Events | Kafka producer and consumers | Rejected for now | The brief forbids unnecessary infrastructure; an outbox gives the same seam and can be tested |
+| Money display | One formatted total with a currency symbol | Rejected | Six currencies; a combined total would be misleading without FX rates |
+| Concurrency | Client sends the row version back | Rejected | A stale client value would defeat the check |
+| Integration tests | net8.0 with TestHost 8.x | Modified | Every request returned 500 on the .NET 9 runtime here; the test project now targets net9.0 |
+| Angular template | `@else if (data(); as d)` | Rejected by the compiler | Replaced with `@else { @let d = data()!; ... }` |
+| Demo script | Assessment straight after the information request | Corrected | The API refused it; the claimant answers first |
+| Test expectations | Change the app to match three failing assertions | Rejected | The assertions were wrong (workload counts active claims only, date rules, unassigned claims) |
+
+## How I reviewed the generated code
+
+- I set the stack, folder names and rules before code generation, then reviewed each layer
+  as it appeared: the aggregate first, then handlers, then controllers, then the portal.
+- I did not accept behaviour on trust. Every claim in the verification ledger comes from a
+  command I ran: `dotnet build`, `dotnet test`, `ng build`, a Python script against the live
+  API, or a browser session.
+- When a test failed I checked whether the code or the test was wrong before changing either.
+  That is how the wrong assertions in the integration suite were found, and how the demo
+  guide error was found later.
+- I kept the fixes in the domain and infrastructure where they belonged: `ValueGenerated.Never`
+  in `OnModelCreating` rather than patches in each handler; date-only settlement in the
+  aggregate rather than in one endpoint.
+- The documentation names what was not verified (Docker Compose, accessibility, load) instead
+  of implying full coverage.
+
 ## Chronological log
 
 ### 1. Skeleton and stack
@@ -151,6 +186,18 @@ the walkthrough and renumbered the steps.
 
 **Check.** The corrected walkthrough passed 32 of 32 API checks, and the dashboard, exposure
 and claim detail pages were opened in a browser from the same clone.
+
+### 8. Submission package
+
+**What the AI did.** Added Mermaid diagrams to the architecture and database documents, a
+`.env.example` with placeholders only, a security section in the README, a deferred-work
+table in the technical decisions, a submission checklist, and the API and presentation
+sections of the demonstration guide. The demonstration guide gained a document upload step.
+
+**What I checked.** Every documentation change describes code that exists in this
+repository. I read the controllers, handlers, access rules, outbox publisher and Angular
+routes before writing them, and re-ran the build, the tests and the portal build on a copy
+exported from Git so the package matches the submitted source.
 
 ## Verification ledger
 

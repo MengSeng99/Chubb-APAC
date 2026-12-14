@@ -107,6 +107,138 @@ Users  1 ─── * Notifications           logical reference, no FK
 Foreign keys to `Users` restrict delete, so a user with claims cannot be removed. Child rows
 cascade with their claim.
 
+```mermaid
+erDiagram
+    Users ||--o{ Claims : "claims as claimant"
+    Users |o--o{ Claims : "assigned officer"
+    Claims ||--o{ ClaimStatusHistory : "timeline"
+    Claims ||--o{ ClaimAssignments : "assignment log"
+    Claims ||--o{ ClaimAssessments : "assessments"
+    Claims ||--o{ ClaimDecisions : "decisions"
+    Claims ||--o{ ClaimDocuments : "documents"
+    Claims ||--o{ InformationRequests : "questions"
+    Claims ||--o{ OutboxEvents : "events (no FK)"
+    Users ||--o{ Notifications : "inbox (no FK)"
+
+    Users {
+        uniqueidentifier Id PK
+        nvarchar Email UK
+        nvarchar PasswordHash
+        nvarchar FullName
+        nvarchar Role
+        nvarchar Market "null for the APAC manager"
+        bit IsActive
+        datetime2 CreatedAtUtc
+    }
+
+    Claims {
+        uniqueidentifier Id PK
+        nvarchar ClaimNumber UK
+        uniqueidentifier ClaimantId FK
+        nvarchar Market
+        nvarchar ClaimType
+        nvarchar Status
+        datetime2 IncidentDateUtc
+        nvarchar Description
+        nvarchar Location
+        decimal EstimatedLoss
+        decimal ApprovedAmount "null until a decision"
+        decimal SettlementAmount "null until settlement"
+        datetime2 SettlementDateUtc "null until settlement"
+        uniqueidentifier AssignedOfficerId FK "nullable"
+        datetime2 CreatedAtUtc
+        datetime2 UpdatedAtUtc
+        rowversion RowVersion
+    }
+
+    ClaimStatusHistory {
+        uniqueidentifier Id PK
+        uniqueidentifier ClaimId FK
+        nvarchar FromStatus "null on the first row"
+        nvarchar ToStatus
+        uniqueidentifier ChangedById
+        datetime2 ChangedAtUtc
+        nvarchar Remarks
+    }
+
+    ClaimAssignments {
+        uniqueidentifier Id PK
+        uniqueidentifier ClaimId FK
+        uniqueidentifier OfficerId
+        uniqueidentifier AssignedById
+        datetime2 AssignedAtUtc
+        datetime2 UnassignedAtUtc "null while active"
+    }
+
+    ClaimAssessments {
+        uniqueidentifier Id PK
+        uniqueidentifier ClaimId FK
+        uniqueidentifier OfficerId
+        nvarchar DamageDescription
+        decimal AssessedAmount
+        nvarchar Recommendation
+        nvarchar Remarks
+        datetime2 AssessedAtUtc
+    }
+
+    ClaimDecisions {
+        uniqueidentifier Id PK
+        uniqueidentifier ClaimId FK
+        uniqueidentifier OfficerId
+        nvarchar DecisionType
+        decimal ApprovedAmount "nullable for a rejection"
+        nvarchar Remarks
+        datetime2 DecidedAtUtc
+    }
+
+    ClaimDocuments {
+        uniqueidentifier Id PK
+        uniqueidentifier ClaimId FK
+        nvarchar FileName
+        nvarchar StoragePath
+        nvarchar ContentType
+        bigint SizeBytes
+        uniqueidentifier UploadedById
+        datetime2 UploadedAtUtc
+    }
+
+    InformationRequests {
+        uniqueidentifier Id PK
+        uniqueidentifier ClaimId FK
+        uniqueidentifier RequestedById
+        nvarchar Question
+        datetime2 RequestedAtUtc
+        nvarchar Response "null until answered"
+        uniqueidentifier RespondedById "nullable"
+        datetime2 RespondedAtUtc "nullable"
+        nvarchar Status
+    }
+
+    OutboxEvents {
+        uniqueidentifier Id PK
+        nvarchar Type
+        uniqueidentifier ClaimId "nullable, no FK"
+        nvarchar PayloadJson
+        datetime2 OccurredAtUtc
+        datetime2 ProcessedAtUtc "null until published"
+        int Attempts
+        nvarchar LastError
+    }
+
+    Notifications {
+        uniqueidentifier Id PK
+        uniqueidentifier UserId "no FK"
+        uniqueidentifier ClaimId "nullable"
+        nvarchar Title
+        nvarchar Message
+        datetime2 CreatedAtUtc
+        bit IsRead
+    }
+```
+
+The table names are the EF Core defaults (`ClaimStatusHistories` for the last history class
+name in the model). The diagram uses the entity names from the domain for readability.
+
 ## 3. Enum storage
 
 Enums are stored as strings (`HasConversion<string>()`) so the data is readable in SQL

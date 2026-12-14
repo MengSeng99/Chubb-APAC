@@ -180,3 +180,20 @@ aggregate methods. Seeding is idempotent and runs after migration when `AutoMigr
 
 **Consequences.** History and outbox events are valid, and a seeded "settled" claim really
 passed through assessment and approval. Seeding is slower than bulk SQL but runs once.
+
+## TD-16: Deferred work (not implemented)
+
+Everything above describes code in this repository. The items below are **not** implemented,
+and are recorded so the gap is explicit rather than implied:
+
+| Item | Why it is not here | What it would take |
+| --- | --- | --- |
+| Kafka or another broker | The assessment forbids unnecessary infrastructure; the outbox is the seam | A producer in `OutboxPublisher` and separate consumers |
+| Email or SMS notifications | No mail server available; notifications are in-app rows | A consumer that reads the outbox and sends mail |
+| FX conversion of portfolio totals | Needs a rate source and an as-of date; totals are labelled as unconverted | A rates table, a rate provider and a conversion policy |
+| Refresh tokens, revocation, lockout | Out of scope for a stateless demo | A token store and an identity provider or custom store |
+| Object storage and virus scanning | Local disk is enough when there is one API instance | An `IFileStorage` implementation plus a scanner step |
+| Frontend unit tests | No component specs were written; the portal is covered by the browser walkthrough | Jasmine/Karma specs for services and components |
+| Playwright or other end-to-end tests | The API script and the browser walkthrough covered the journeys by hand | A Playwright project against the running stack |
+| CI pipeline | No repository automation was requested | A workflow that builds, tests and builds the portal |
+| Docker Compose run | Docker was not installed on the build machine | Run it once and record the result |

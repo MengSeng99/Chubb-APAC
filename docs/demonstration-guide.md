@@ -68,13 +68,15 @@ applied on the server; an officer would see only their own market.
 6. The claim is now `Information required`, so the officer cannot assess it yet. In a private
    window, sign in as `claimant.au@chubb-demo.com`, open `CLM-AU-2026-00001` and answer the
    pending question. Status returns to `Under review`.
-7. Back as the officer, click **Record assessment**: describe the damage, enter `8200`,
-   choose `Approve`, add a remark. Status changes to `In assessment`.
-8. Try **Approve** with an amount above the assessed value. The API rejects it and the form
+7. Back as the officer, upload a small PDF with **Upload document** and open it again to show
+   the download link. A file with another extension is refused with a message.
+8. Click **Record assessment**: describe the damage, enter `8200`, choose `Approve`, add a
+   remark. Status changes to `In assessment`.
+9. Try **Approve** with an amount above the assessed value. The API rejects it and the form
    shows the business-rule message. Then approve at `8200`. Status changes to `Approved`.
-9. Open **Settlement**, settle at `8200` with today's date. Status changes to `Settled` and the
-   settlement panel shows the amount and date.
-10. Try to settle again; the action is no longer offered, and a direct API call returns `400`.
+10. Open **Settlement**, settle at `8200` with today's date. Status changes to `Settled` and
+    the settlement panel shows the amount and date.
+11. Try to settle again; the action is no longer offered, and a direct API call returns `400`.
 
 Talking points: every transition is a domain method with validation, history and an outbox
 event; the buttons come from `allowedActions`, and the API still checks permissions.
@@ -123,7 +125,70 @@ seed their own SQLite database and do not touch LocalDB.
   or `403` depending on the route.
 - An ended claim is read-only: no more assessment, decision, settlement or upload.
 
-## 4. What was verified
+## 4. API endpoints worth showing
+
+Swagger is at <http://localhost:5080/swagger>. These are the requests that show the design
+fastest; every one needs a bearer token except login and health.
+
+| Method and path | Role | What it shows |
+| --- | --- | --- |
+| `POST /api/auth/login` | anonymous | JWT with role and market claims |
+| `GET /api/claims?status=Submitted` | any | Server-side scoping by role and market |
+| `GET /api/claims/track/CLM-AU-2026-00001` | any | Detail plus `allowedActions` |
+| `POST /api/claims/{id}/assign` | officer, manager | Officers may assign only to themselves |
+| `POST /api/claims/{id}/request-information` | officer, manager | Status moves to `InformationRequired` |
+| `POST /api/claims/{id}/information-responses` | claimant | Answer returns the claim to `UnderReview` |
+| `POST /api/claims/{id}/assessment` | officer, manager | Assessment before any decision |
+| `POST /api/claims/{id}/decision` | officer, manager | Approval amount limited to the assessment |
+| `POST /api/claims/{id}/settlement` | officer, manager | Settle once, then `400` |
+| `GET /api/dashboard/summary` | officer, manager | Counts and the three exposure figures |
+| `GET /api/dashboard/exposure-by-market` | officer, manager | Per-market amounts in local currency |
+| `GET /api/notifications` | any | Rows written by the outbox worker |
+| `GET /health` | anonymous | Liveness |
+
+Two edge cases are quick to show with `curl` or Swagger: an AU officer opening an SG claim
+returns `403`, and a manager assigning a TH claim to an AU officer returns `409`.
+
+## 5. Suggested presentation sequence
+
+About 12 minutes, with the API and the portal already running.
+
+1. **Two minutes – the shape.** Show the repository layout, the four backend projects and the
+   dependency direction. Mention the outbox and the two layers of authorisation.
+2. **Three minutes – manager view.** Portfolio cards, market filter, exposure by market, the
+   note that currencies are not converted.
+3. **Four minutes – officer workflow.** Pick up a claim, request information, answer as the
+   claimant, assess, try to approve too much, approve, settle, try to settle again.
+4. **One minute – claimant view.** Submit a claim, show validation, see it in the list.
+5. **One minute – asynchrony.** Open the notification panel after the actions and show the
+   rows that the background worker created.
+6. **One minute – tests.** Run the two `dotnet test` commands, or show the recorded output.
+7. **Questions.** Use section 6 below.
+
+## 6. Questions the panel may ask
+
+- **Why a modular monolith?** The brief requires it, and the claim workflow is one
+  transaction. Four projects keep the boundaries visible without network calls.
+- **Why no Kafka?** The outbox is the seam. A broker would add infrastructure that could not
+  be tested here. Notifications are created asynchronously instead.
+- **How do you stop an AU officer reading an SG claim?** Controllers check the role and
+  `ClaimAccessRules` checks the row and market. List queries apply the same filter in SQL, and
+  the API returns `403` on a direct detail request.
+- **Why are portfolio totals not converted?** Without a rate source and an as-of date a single
+  total would be misleading. Per-claim and per-market amounts show the ISO code instead.
+- **What happens with two officers on one claim?** SQL Server `rowversion` raises a concurrency
+  error, the API returns `409` and the user reloads.
+- **Why can the officer not assess while information is pending?** The domain only allows an
+  assessment from `UnderReview` or `Assessment`. The claimant must answer first.
+- **What if the outbox worker fails?** The row stays pending, the attempt count and last error
+  are stored, and the poller retries up to five times.
+- **How do you know it works?** 33 unit tests, 31 integration tests, a 32-check API
+  walkthrough from a fresh clone and a browser pass over the main pages. The Docker stack is
+  the one part that was never run here.
+- **What would you do next?** A real broker, FX rates, object storage with scanning, refresh
+  tokens and Playwright tests.
+
+## 7. What was verified
 
 Verified on this machine:
 
@@ -149,7 +214,7 @@ Not verified:
 - `docker compose up` (Docker not installed here).
 - Accessibility audit, load testing and multiple API instances.
 
-## 5. Troubleshooting
+## 8. Troubleshooting
 
 | Symptom | Cause and fix |
 | --- | --- |
