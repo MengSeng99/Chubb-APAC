@@ -134,6 +134,24 @@ was never run. The Dockerfiles follow the same commands that were run locally, b
 untested. The database reset was verified: the API log said
 `Seeded 13 users and 14 claims across six markets` and `/health` returned `ok`.
 
+### 7. Rehearsal from a fresh clone
+
+**Goal.** Check that a reviewer gets a copy that runs, not only one that builds.
+
+**What the AI did.** Cloned the public repository into a temporary folder, built it,
+installed the portal packages, dropped the LocalDB database and the storage folder, then
+followed the demonstration guide step by step.
+
+**Problem 4: the demo script asked for an assessment too early.** Step 6 recorded an
+assessment straight after the information request, while the claim was `Information
+required`. The API refused it with `400` and `Cannot move claim from InformationRequired to
+the requested action`. The API and the domain rules are right: the officer must wait for the
+answer. The guide was wrong. **Fix:** moved the claimant's answer before the assessment in
+the walkthrough and renumbered the steps.
+
+**Check.** The corrected walkthrough passed 32 of 32 API checks, and the dashboard, exposure
+and claim detail pages were opened in a browser from the same clone.
+
 ## Verification ledger
 
 | Item | Status |
