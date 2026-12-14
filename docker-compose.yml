@@ -1,0 +1,56 @@
+# Local demonstration stack: SQL Server, the Claims API and the Angular portal.
+# Not executed on the author's machine (Docker was unavailable), so treat it as a
+# starting point and check the logs on first run.
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Chubb_Local_2026!}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Claims.API/Dockerfile
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ChubbClaims;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Chubb_Local_2026!};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      Jwt__Key: "${JWT_KEY:-docker-only-signing-key-for-chubb-claims-assessment-2026}"
+      Jwt__Issuer: Chubb.ClaimsPlatform
+      Jwt__Audience: Chubb.ClaimsPortal
+      Storage__RootPath: /app/storage
+      Database__AutoMigrate: "true"
+    ports:
+      - "5080:8080"
+    volumes:
+      - claims-storage:/app/storage
+
+  frontend:
+    build:
+      context: frontend/claims-portal
+      dockerfile: Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "4200:80"
+
+volumes:
+  mssql-data:
+  claims-storage:
