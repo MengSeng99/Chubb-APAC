@@ -205,6 +205,9 @@ verified.
 - Optimistic concurrency uses SQL Server `rowversion`; the client never sends it back.
 - No refresh tokens, password reset, user administration or audit export.
 - Accessibility was considered (labels, focus states, table headers) but not audited.
+- The portal has no automated unit tests. `npm test` is not usable as shipped: there are no
+  `.spec.ts` files, so the Angular test builder stops with `TS18003`. All automated coverage is
+  in the .NET test projects; the portal is covered by the browser walkthrough only.
 
 ## Security notes
 

@@ -26,3 +26,7 @@ backend/Claims.API/storage/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local submission artefacts (not part of the source tree)
+Chubb-Claims-Platform-Submission/
+Chubb_APAC_Fullstack_Developer_Assessment_Submission.zip
