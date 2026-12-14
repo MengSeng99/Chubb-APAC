@@ -65,13 +65,16 @@ applied on the server; an officer would see only their own market.
 4. Click **Assign to me**. Status changes to `Under review` and a timeline entry appears.
 5. Click **Request information** and ask for `Please upload the repair quote and two photos of
    the damage.` Status changes to `Information required`.
-6. Click **Record assessment**: describe the damage, enter `8200`, choose `Approve`, add a
-   remark. Status changes to `In assessment`.
-7. Try **Approve** with an amount above the assessed value. The API rejects it and the form
+6. The claim is now `Information required`, so the officer cannot assess it yet. In a private
+   window, sign in as `claimant.au@chubb-demo.com`, open `CLM-AU-2026-00001` and answer the
+   pending question. Status returns to `Under review`.
+7. Back as the officer, click **Record assessment**: describe the damage, enter `8200`,
+   choose `Approve`, add a remark. Status changes to `In assessment`.
+8. Try **Approve** with an amount above the assessed value. The API rejects it and the form
    shows the business-rule message. Then approve at `8200`. Status changes to `Approved`.
-8. Open **Settlement**, settle at `8200` with today's date. Status changes to `Settled` and the
+9. Open **Settlement**, settle at `8200` with today's date. Status changes to `Settled` and the
    settlement panel shows the amount and date.
-9. Try to settle again; the action is no longer offered, and a direct API call returns `400`.
+10. Try to settle again; the action is no longer offered, and a direct API call returns `400`.
 
 Talking points: every transition is a domain method with validation, history and an outbox
 event; the buttons come from `allowedActions`, and the API still checks permissions.
