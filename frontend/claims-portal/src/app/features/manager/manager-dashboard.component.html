@@ -1,0 +1,120 @@
+<div class="page-head">
+  <div>
+    <h1>Management dashboard</h1>
+    <p>
+      Operational view of the APAC claims portfolio. Exposure figures are management indicators
+      (estimated loss and approved-but-unsettled amounts), not actuarial reserves.
+    </p>
+  </div>
+  <a class="btn btn-secondary" routerLink="/manager/exposure">View exposure detail</a>
+</div>
+
+<div class="card" style="margin-bottom: 20px">
+  <div class="card-body">
+    <app-dashboard-filter (filterChange)="load($event)" />
+  </div>
+</div>
+
+@if (loading()) {
+  <app-loading label="Loading portfolio…" />
+} @else if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+} @else {
+  @let data = summary()!;
+  <div class="grid-4">
+    <div class="stat accent">
+      <span class="stat-label">Total claims</span>
+      <span class="stat-value">{{ data.totalClaims }}</span>
+      <span class="stat-note">{{ data.activeClaims }} active in the workflow</span>
+    </div>
+    <div class="stat warn">
+      <span class="stat-label">Awaiting information</span>
+      <span class="stat-value">{{ data.awaitingInformation }}</span>
+      <span class="stat-note">Claimant action required</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Awaiting assessment</span>
+      <span class="stat-value">{{ data.awaitingAssessment }}</span>
+      <span class="stat-note">Assessment in progress</span>
+    </div>
+    <div class="stat good">
+      <span class="stat-label">Settled claims</span>
+      <span class="stat-value">{{ data.settledClaims }}</span>
+      <span class="stat-note">Rejected: {{ data.rejectedClaims }}</span>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-top: 16px">
+    <div class="stat">
+      <span class="stat-label">Outstanding estimated exposure</span>
+      <span class="stat-value">{{ data.outstandingEstimatedExposure | money: null }}</span>
+      <span class="stat-note">Estimated loss on claims still in progress · local currencies, not converted</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Approved but unsettled</span>
+      <span class="stat-value">{{ data.approvedButUnsettledExposure | money: null }}</span>
+      <span class="stat-note">{{ data.approvedClaims }} approved claim(s) awaiting payment · local currencies</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Settled amount</span>
+      <span class="stat-value">{{ data.settledAmount | money: null }}</span>
+      <span class="stat-note">Recorded settlement amounts · local currencies</span>
+    </div>
+  </div>
+
+  <div class="section grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h2>Claims by status</h2>
+        <a class="btn btn-secondary btn-sm" routerLink="/manager/by-status">Details</a>
+      </div>
+      <div class="card-body">
+        @for (row of byStatus(); track row.status) {
+          <div class="bar-row">
+            <span class="muted">{{ statusLabel(row.status) }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width]="barWidth(row.count)"></div>
+            </div>
+            <span class="bar-value">{{ row.count }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Pipeline health</h2></div>
+      <div class="card-body stack">
+        <div>
+          <span class="stat-label">Rejected</span>
+          <p class="stat-value">{{ data.rejectedClaims }}</p>
+          <p class="stat-note">Closed without payment</p>
+        </div>
+        <div>
+          <span class="stat-label">Asynchronous events</span>
+          <p class="stat-note">
+            {{ data.processedEvents }} processed · {{ data.pendingEvents }} pending in the outbox.
+            Notifications are created by the background worker, not on the request thread.
+          </p>
+        </div>
+        <div>
+          <span class="stat-label">Snapshot</span>
+          <p class="stat-note">Calculated at {{ data.asOfUtc | date: 'dd MMM yyyy, HH:mm' }} UTC</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>Recently updated claims</h2>
+      <a class="btn btn-secondary btn-sm" routerLink="/manager/claims">All claims</a>
+    </div>
+    <div class="card">
+      @if (recent().length === 0) {
+        <app-empty-state title="No claims" message="No claims match the selected filters." />
+      } @else {
+        <app-claims-table [claims]="recent()" />
+      }
+    </div>
+  </div>
+}

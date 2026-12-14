@@ -1,0 +1,68 @@
+<div class="page-head">
+  <div>
+    <h1>Claims by status</h1>
+    <p>Distribution of claims across the workflow, with estimated loss, approved amounts and settlements per status. Amounts sum local currencies and are not FX converted.</p>
+  </div>
+  <span class="badge badge-neutral">{{ total() }} claim(s) in scope</span>
+</div>
+
+<div class="card" style="margin-bottom: 20px">
+  <div class="card-body">
+    <app-dashboard-filter (filterChange)="load($event)" />
+  </div>
+</div>
+
+@if (loading()) {
+  <app-loading label="Loading status distribution…" />
+} @else if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+} @else if (total() === 0) {
+  <div class="card">
+    <app-empty-state title="No claims in scope" message="Change the filters to see the status distribution." />
+  </div>
+} @else {
+  <div class="card">
+    <div class="card-head"><h2>Workflow distribution</h2></div>
+    <div class="card-body">
+      @for (row of rows(); track row.status) {
+        <div class="bar-row">
+          <span class="muted">{{ statusLabel(row.status) }}</span>
+          <div class="bar-track">
+            <div class="bar-fill" [style.width]="barWidth(row.count)"></div>
+          </div>
+          <span class="bar-value">{{ row.count }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="section card">
+    <div class="card-head"><h2>Status detail</h2></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Claims</th>
+            <th>Share</th>
+            <th>Estimated loss</th>
+            <th>Approved amount</th>
+            <th>Settled amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.status) {
+            <tr>
+              <td><strong>{{ statusLabel(row.status) }}</strong></td>
+              <td>{{ row.count }}</td>
+              <td class="muted">{{ share(row.count) }}</td>
+              <td>{{ row.estimatedLoss | money: null }}</td>
+              <td>{{ row.approvedAmount | money: null }}</td>
+              <td>{{ row.settledAmount | money: null }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

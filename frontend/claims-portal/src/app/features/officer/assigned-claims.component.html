@@ -1,0 +1,38 @@
+<div class="page-head">
+  <div>
+    <h1>My assigned claims</h1>
+    <p>Claims assigned to you across all statuses. Open a claim to assess, request information or record a decision.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="filters" (ngSubmit)="load(1)" class="toolbar">
+      <div class="form-field">
+        <label for="assignedStatus">Status</label>
+        <select id="assignedStatus" formControlName="status">
+          <option value="">All statuses</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    </form>
+  </div>
+</div>
+
+<div class="section">
+  <div class="card">
+    @if (loading()) {
+      <app-loading label="Loading assigned claims…" />
+    } @else if (error()) {
+      <div class="card-body"><div class="alert alert-error">{{ error() }}</div></div>
+    } @else if (claims().length === 0) {
+      <app-empty-state title="No assigned claims" message="Pick up a claim from the claims inbox to see it here." />
+    } @else {
+      <app-claims-table [claims]="claims()" />
+      <app-pagination [page]="page()" [totalPages]="totalPages()" [totalCount]="totalCount()" (pageChange)="load($event)" />
+    }
+  </div>
+</div>

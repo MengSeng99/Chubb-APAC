@@ -1,0 +1,79 @@
+<div class="page-head">
+  <div>
+    <h1>Claims overview</h1>
+    <p>All claims across the six APAC markets. Filter by market, type, status or search text, then open a claim.</p>
+  </div>
+  <span class="badge badge-neutral">{{ totalCount() }} claim(s)</span>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="filters" (ngSubmit)="load(1)" class="toolbar">
+      <div class="form-field">
+        <label for="ovMarket">Market</label>
+        <select id="ovMarket" formControlName="market">
+          <option value="">All markets</option>
+          @for (market of markets; track market) {
+            <option [value]="market">{{ market }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="ovType">Claim type</label>
+        <select id="ovType" formControlName="claimType">
+          <option value="">All types</option>
+          @for (type of types; track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="ovStatus">Status</label>
+        <select id="ovStatus" formControlName="status">
+          <option value="">All statuses</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="ovSearch">Search</label>
+        <input id="ovSearch" type="search" formControlName="search" placeholder="Claim number or description" />
+      </div>
+      <div class="form-field">
+        <label for="ovSort">Sort by</label>
+        <select id="ovSort" formControlName="sortBy">
+          <option value="createdAt">Created date</option>
+          <option value="updatedAt">Updated date</option>
+          <option value="estimatedLoss">Estimated loss</option>
+          <option value="claimNumber">Claim number</option>
+          <option value="status">Status</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="ovDirection">Direction</label>
+        <select id="ovDirection" formControlName="sortDirection">
+          <option value="desc">Descending</option>
+          <option value="asc">Ascending</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="reset()">Reset</button>
+    </form>
+  </div>
+</div>
+
+<div class="section">
+  <div class="card">
+    @if (loading()) {
+      <app-loading label="Loading claims…" />
+    } @else if (error()) {
+      <div class="card-body"><div class="alert alert-error">{{ error() }}</div></div>
+    } @else if (claims().length === 0) {
+      <app-empty-state title="No claims match" message="Change the filters to widen the search." />
+    } @else {
+      <app-claims-table [claims]="claims()" />
+      <app-pagination [page]="page()" [totalPages]="totalPages()" [totalCount]="totalCount()" (pageChange)="load($event)" />
+    }
+  </div>
+</div>

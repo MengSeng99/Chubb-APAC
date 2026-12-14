@@ -1,0 +1,72 @@
+<div class="login-page">
+  <section class="login-brand">
+    <div class="brand-lockup">
+      <span class="brand-mark">C</span>
+      <div>
+        <strong>Chubb APAC</strong>
+        <span>Claims Platform</span>
+      </div>
+    </div>
+
+    <div class="brand-copy">
+      <h1>One claims workspace for six markets.</h1>
+      <p>
+        Report an incident, follow each step of your claim, respond to information requests and review claim
+        decisions. Claims officers assess and settle claims; managers see exposure and workload across APAC.
+      </p>
+    </div>
+
+    <div class="demo-panel">
+      <h2>Demonstration accounts</h2>
+      <p class="muted">Select an account to fill the form. All data is fictional. Password: <code>Chubb&#64;2026</code></p>
+      <div class="demo-list">
+        @for (account of demoAccounts; track account.email) {
+          <button type="button" class="demo-item" (click)="useDemoAccount(account)">
+            <span>
+              <strong>{{ account.label }}</strong>
+              <small>{{ account.role }}</small>
+            </span>
+            <span class="demo-action">Use</span>
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="login-form-panel">
+    <div class="login-card">
+      <h2>Sign in</h2>
+      <p class="muted">Use a demonstration account to explore the claims workflow.</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="login-form" novalidate>
+        <div class="form-field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" formControlName="email" autocomplete="username" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="field-error">Enter a valid email address.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input id="password" type="password" formControlName="password" autocomplete="current-password" />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="field-error">Password is required.</span>
+          }
+        </div>
+
+        @if (error()) {
+          <div class="alert alert-error">{{ error() }}</div>
+        }
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting()">
+          {{ submitting() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+
+      <p class="login-note">
+        Backend API: <code>http://localhost:5080</code>. Start the API before signing in.
+      </p>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,62 @@
+<div class="page-head">
+  <div>
+    <h1>Officer workload</h1>
+    <p>Active claims and open estimated exposure per claims officer. Use this to rebalance assignments.</p>
+  </div>
+  <span class="badge badge-neutral">{{ totalActive() }} active claim(s) allocated</span>
+</div>
+
+<div class="card" style="margin-bottom: 20px">
+  <div class="card-body">
+    <app-dashboard-filter (filterChange)="load($event)" />
+  </div>
+</div>
+
+<div class="card">
+  @if (loading()) {
+    <app-loading label="Loading officer workload…" />
+  } @else if (error()) {
+    <div class="card-body"><div class="alert alert-error">{{ error() }}</div></div>
+  } @else if (officers().length === 0) {
+    <app-empty-state title="No officers found" message="No active claims officers match the selected filters." />
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Officer</th>
+            <th>Market</th>
+            <th>Active</th>
+            <th>Awaiting info</th>
+            <th>In assessment</th>
+            <th>Approved</th>
+            <th>Settled</th>
+            <th>Total assigned</th>
+            <th>Active estimated exposure</th>
+            <th style="width: 160px">Load</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (officer of officers(); track officer.officerId) {
+            <tr>
+              <td><strong>{{ officer.officerName }}</strong></td>
+              <td>{{ officer.market ?? '—' }}</td>
+              <td>{{ officer.activeClaims }}</td>
+              <td>{{ officer.awaitingInformation }}</td>
+              <td>{{ officer.awaitingAssessment }}</td>
+              <td>{{ officer.approvedClaims }}</td>
+              <td>{{ officer.settledClaims }}</td>
+              <td>{{ officer.totalAssignedClaims }}</td>
+              <td>{{ officer.activeEstimatedExposure | money: officer.market }}</td>
+              <td>
+                <div class="bar-track">
+                  <div class="bar-fill" [style.width]="barWidth(officer.activeClaims)"></div>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,97 @@
+<div class="page-head">
+  <div>
+    <h1>Welcome back{{ user() ? ', ' + user()!.fullName.split(' ')[0] : '' }}</h1>
+    <p>Track your incidents across {{ user()?.market }}. Open a claim to see its timeline, documents and decisions.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/claimant/claims/new">Submit a new claim</a>
+</div>
+
+@if (loading()) {
+  <app-loading label="Loading your claims…" />
+} @else if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+} @else {
+  <div class="grid-4">
+    <div class="stat accent">
+      <span class="stat-label">My claims</span>
+      <span class="stat-value">{{ allClaims().length }}</span>
+      <span class="stat-note">All claims you submitted</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Active</span>
+      <span class="stat-value">{{ active().length }}</span>
+      <span class="stat-note">In progress with Chubb</span>
+    </div>
+    <div class="stat warn">
+      <span class="stat-label">Action needed</span>
+      <span class="stat-value">{{ awaitingInformation().length }}</span>
+      <span class="stat-note">Information requested from you</span>
+    </div>
+    <div class="stat good">
+      <span class="stat-label">Settled</span>
+      <span class="stat-value">{{ settled().length }}</span>
+      <span class="stat-note">Closed and paid</span>
+    </div>
+  </div>
+
+  @if (awaitingInformation().length > 0) {
+    <div class="section">
+      <div class="card">
+        <div class="card-head">
+          <h2>Waiting for your information</h2>
+          <span class="badge badge-warning">{{ awaitingInformation().length }} claim(s)</span>
+        </div>
+        <div class="card-body">
+          <p class="muted">
+            A claims officer needs more detail before the claim can continue. Open the claim and answer the request.
+          </p>
+          <div class="row" style="margin-top: 12px">
+            @for (claim of awaitingInformation(); track claim.id) {
+              <a class="btn btn-primary btn-sm" [routerLink]="['/claims', claim.id]">
+                Respond · {{ claim.claimNumber }}
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="section">
+    <div class="section-head">
+      <h2>Recent claims</h2>
+      <a class="btn btn-secondary btn-sm" routerLink="/claimant/claims">View all claims</a>
+    </div>
+
+    <div class="card">
+      @if (recent().length === 0) {
+        <app-empty-state
+          title="No claims yet"
+          message="When you report an incident it will appear here with its status and timeline." />
+      } @else {
+        <app-claims-table [claims]="recent()" [showClaimant]="false" />
+      }
+    </div>
+  </div>
+
+  <div class="section grid-2">
+    <div class="card">
+      <div class="card-head"><h2>Estimated loss under management</h2></div>
+      <div class="card-body">
+        <p class="stat-value">{{ totalEstimated() | money: user()?.market }}</p>
+        <p class="muted" style="margin-top: 6px">
+          Sum of the estimated losses you reported. This is an operational indicator, not a settlement promise.
+        </p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>How your claim moves</h2></div>
+      <div class="card-body">
+        <p class="muted">
+          Submitted → Under review → (Information required) → Assessment → Approved or Rejected → Settled.
+          Each step is recorded in the claim timeline with the officer and the time.
+        </p>
+      </div>
+    </div>
+  </div>
+}

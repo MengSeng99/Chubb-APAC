@@ -1,0 +1,62 @@
+<div class="page-head">
+  <div>
+    <h1>Claims inbox</h1>
+    <p>New claims in the {{ user()?.market }} market. Pick up a claim to make it yours and start the review.</p>
+  </div>
+  <button type="button" class="btn btn-secondary" (click)="load()">Refresh</button>
+</div>
+
+@if (message()) {
+  <div class="alert alert-success" style="margin-bottom: 16px">{{ message() }}</div>
+}
+@if (error()) {
+  <div class="alert alert-error" style="margin-bottom: 16px">{{ error() }}</div>
+}
+
+<div class="card">
+  @if (loading()) {
+    <app-loading label="Loading incoming claims…" />
+  } @else if (claims().length === 0) {
+    <app-empty-state title="Inbox is clear" message="No submitted claims are waiting in your market." />
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Claim</th>
+            <th>Claimant</th>
+            <th>Type</th>
+            <th>Incident date</th>
+            <th>Estimated loss</th>
+            <th>Submitted</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (claim of claims(); track claim.id) {
+            <tr>
+              <td><a class="claim-link" [routerLink]="['/claims', claim.id]">{{ claim.claimNumber }}</a></td>
+              <td>{{ claim.claimantName }}</td>
+              <td>{{ claim.claimType }}</td>
+              <td>{{ claim.incidentDateUtc | date: 'dd MMM yyyy' }}</td>
+              <td>{{ claim.estimatedLoss | money: claim.market }}</td>
+              <td class="nowrap">{{ claim.createdAtUtc | date: 'dd MMM yyyy, HH:mm' }}</td>
+              <td class="text-right">
+                <div class="row" style="justify-content: flex-end">
+                  <a class="btn btn-secondary btn-sm" [routerLink]="['/claims', claim.id]">View</a>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="busyId() === claim.id"
+                    (click)="pickup(claim)">
+                    {{ busyId() === claim.id ? 'Assigning…' : 'Pick up' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

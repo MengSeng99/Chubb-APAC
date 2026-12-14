@@ -1,0 +1,388 @@
+<div class="page-head">
+  <div>
+    <a class="back-link" routerLink="/home">← Back to workspace</a>
+    @if (claim(); as data) {
+      <div class="detail-title">
+        <h1>{{ data.claimNumber }}</h1>
+        <app-status-badge [status]="data.status" />
+      </div>
+      <p>
+        {{ data.market }} · {{ data.claimType }} · claimant {{ data.claimantName }} · incident
+        {{ data.incidentDateUtc | date: 'dd MMM yyyy' }}
+      </p>
+    } @else {
+      <h1>Claim detail</h1>
+    }
+  </div>
+</div>
+
+@if (loading()) {
+  <app-loading label="Loading claim…" />
+} @else if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+} @else {
+  @let data = claim()!;
+  @if (actionSuccess()) {
+    <div class="alert alert-success" style="margin-bottom: 16px">{{ actionSuccess() }}</div>
+  }
+  @if (actionError()) {
+    <div class="alert alert-error" style="margin-bottom: 16px">{{ actionError() }}</div>
+  }
+
+  <div class="detail-grid">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <h2>Claim summary</h2>
+          <span class="muted">Created {{ data.createdAtUtc | date: 'dd MMM yyyy, HH:mm' }}</span>
+        </div>
+        <div class="card-body">
+          <p class="description">{{ data.description }}</p>
+          <dl class="data-list" style="margin-top: 16px">
+            <dt>Incident location</dt>
+            <dd>{{ data.location }}</dd>
+            <dt>Estimated loss</dt>
+            <dd>{{ data.estimatedLoss | money: data.market }}</dd>
+            <dt>Approved amount</dt>
+            <dd>{{ data.approvedAmount | money: data.market }}</dd>
+            <dt>Settlement</dt>
+            <dd>
+              @if (data.settlementAmount) {
+                {{ data.settlementAmount | money: data.market }} · {{ data.settlementDateUtc | date: 'dd MMM yyyy' }}
+              } @else {
+                Not settled
+              }
+            </dd>
+            <dt>Assigned officer</dt>
+            <dd>{{ data.assignedOfficerName ?? 'Unassigned' }}</dd>
+            <dt>Last updated</dt>
+            <dd>{{ data.updatedAtUtc | date: 'dd MMM yyyy, HH:mm' }}</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Timeline</h2></div>
+        <div class="card-body">
+          <ul class="timeline">
+            @for (entry of data.statusHistory; track entry.changedAtUtc) {
+              <li class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div class="timeline-body">
+                  <strong>{{ statusLabel(entry.toStatus) }}</strong>
+                  @if (entry.fromStatus) {
+                    <span class="muted"> from {{ statusLabel(entry.fromStatus) }}</span>
+                  }
+                  @if (entry.remarks) {
+                    <p>{{ entry.remarks }}</p>
+                  }
+                  <p class="timeline-meta">{{ entry.changedByName ?? 'System' }} · {{ formatDateTime(entry.changedAtUtc) }}</p>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Information requests</h2>
+          @if (data.informationRequests.length > 0) {
+            <span class="badge badge-neutral">{{ data.informationRequests.length }}</span>
+          }
+        </div>
+        <div class="card-body">
+          @if (data.informationRequests.length === 0) {
+            <p class="muted">No information has been requested.</p>
+          } @else {
+            @for (request of data.informationRequests; track request.id) {
+              <div class="request-item">
+                <div class="request-head">
+                  <strong>{{ request.question }}</strong>
+                  <span [class]="'badge ' + (request.status === 'Pending' ? 'badge-warning' : 'badge-success')">
+                    {{ request.status }}
+                  </span>
+                </div>
+                <p class="timeline-meta">
+                  Asked by {{ request.requestedByName ?? 'Officer' }} · {{ formatDateTime(request.requestedAtUtc) }}
+                </p>
+
+                @if (request.response) {
+                  <div class="response-block">
+                    <strong>Claimant response</strong>
+                    <p>{{ request.response }}</p>
+                    <span class="timeline-meta">{{ formatDateTime(request.respondedAtUtc) }}</span>
+                  </div>
+                } @else if (can('respond-information')) {
+                  <div class="form-field" style="margin-top: 10px">
+                    <label [for]="'response-' + request.id">Your response</label>
+                    <textarea
+                      [id]="'response-' + request.id"
+                      rows="3"
+                      placeholder="Add the information the officer asked for."
+                      (input)="responseDrafts[request.id] = $any($event.target).value"></textarea>
+                    <div>
+                      <button type="button" class="btn btn-primary btn-sm" [disabled]="busy()" (click)="respond(request.id)">
+                        Send response
+                      </button>
+                    </div>
+                  </div>
+                } @else {
+                  <p class="muted">Waiting for the claimant to respond.</p>
+                }
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Documents</h2>
+          <span class="badge badge-neutral">{{ data.documents.length }}</span>
+        </div>
+        <div class="card-body">
+          @if (data.documents.length === 0) {
+            <p class="muted">No documents uploaded.</p>
+          } @else {
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Uploaded by</th>
+                  <th>Size</th>
+                  <th>Uploaded</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (document of data.documents; track document.id) {
+                  <tr>
+                    <td>{{ document.fileName }}</td>
+                    <td>{{ document.uploadedByName ?? '—' }}</td>
+                    <td>{{ document.sizeBytes / 1024 | number: '1.0-0' }} KB</td>
+                    <td class="nowrap">{{ document.uploadedAtUtc | date: 'dd MMM yyyy, HH:mm' }}</td>
+                    <td class="text-right">
+                      <button type="button" class="btn btn-secondary btn-sm" (click)="download(document.id, document.fileName)">
+                        Download
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Assessments</h2></div>
+        <div class="card-body">
+          @if (data.assessments.length === 0) {
+            <p class="muted">No assessment recorded yet.</p>
+          } @else {
+            @for (assessment of data.assessments; track assessment.id) {
+              <div class="request-item">
+                <div class="request-head">
+                  <strong>{{ assessment.assessedAmount | money: data.market }} assessed</strong>
+                  <span [class]="'badge ' + (assessment.recommendation === 'Approve' ? 'badge-success' : 'badge-danger')">
+                    Recommend {{ assessment.recommendation }}
+                  </span>
+                </div>
+                <p>{{ assessment.damageDescription }}</p>
+                @if (assessment.remarks) {
+                  <p class="muted" style="margin-top: 4px">{{ assessment.remarks }}</p>
+                }
+                <p class="timeline-meta">
+                  {{ assessment.officerName ?? 'Officer' }} · {{ formatDateTime(assessment.assessedAtUtc) }}
+                </p>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Decisions</h2></div>
+        <div class="card-body">
+          @if (data.decisions.length === 0) {
+            <p class="muted">No decision recorded yet.</p>
+          } @else {
+            @for (decision of data.decisions; track decision.id) {
+              <div class="request-item">
+                <div class="request-head">
+                  <strong>{{ decision.decisionType }}</strong>
+                  @if (decision.approvedAmount) {
+                    <span class="badge badge-success">{{ decision.approvedAmount | money: data.market }}</span>
+                  }
+                </div>
+                <p>{{ decision.remarks }}</p>
+                <p class="timeline-meta">
+                  {{ decision.officerName ?? 'Officer' }} · {{ formatDateTime(decision.decidedAtUtc) }}
+                </p>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <aside class="stack">
+      <div class="card action-card">
+        <div class="card-head"><h2>Actions</h2></div>
+        <div class="card-body stack">
+          @if (data.allowedActions.length === 0) {
+            <p class="muted">No actions are available for your role in this status.</p>
+          }
+
+          @if (can('assign')) {
+            @if (isManager()) {
+              <button type="button" class="btn btn-secondary btn-block" (click)="togglePanel('assign')">Assign officer</button>
+            } @else {
+              <button type="button" class="btn btn-primary btn-block" [disabled]="busy()" (click)="pickup()">Pick up claim</button>
+            }
+          }
+
+          @if (can('request-information')) {
+            <button type="button" class="btn btn-secondary btn-block" (click)="togglePanel('information')">
+              Request information
+            </button>
+          }
+
+          @if (can('assessment')) {
+            <button type="button" class="btn btn-secondary btn-block" (click)="togglePanel('assessment')">
+              Record assessment
+            </button>
+          }
+
+          @if (can('decision')) {
+            <button type="button" class="btn btn-primary btn-block" (click)="togglePanel('decision')">Record decision</button>
+          }
+
+          @if (can('settlement')) {
+            <button type="button" class="btn btn-primary btn-block" (click)="togglePanel('settlement')">Record settlement</button>
+          }
+
+          @if (can('upload-document')) {
+            <button type="button" class="btn btn-secondary btn-block" (click)="togglePanel('document')">Upload document</button>
+          }
+
+          @if (panel() === 'assign') {
+            <div class="panel">
+              <label class="form-label" for="officer">Assign to officer</label>
+              <select id="officer" (change)="selectedFile.set(null)" #officer>
+                <option value="">Select an officer…</option>
+                @for (item of officers(); track item.officerId) {
+                  <option [value]="item.officerId">{{ item.officerName }} ({{ item.activeClaims }} active)</option>
+                }
+              </select>
+              <button type="button" class="btn btn-primary btn-sm btn-block" [disabled]="busy()" (click)="assignTo(officer.value)">
+                Assign
+              </button>
+            </div>
+          }
+
+          @if (panel() === 'information') {
+            <form class="panel" [formGroup]="infoForm" (ngSubmit)="submitInformationRequest()">
+              <label class="form-label" for="question">What do you need from the claimant?</label>
+              <textarea id="question" rows="4" formControlName="question" placeholder="For example: upload photos of the damage."></textarea>
+              @if (infoForm.controls.question.touched && infoForm.controls.question.invalid) {
+                <span class="field-error">Ask a question of at least 10 characters.</span>
+              }
+              <button type="submit" class="btn btn-primary btn-sm btn-block" [disabled]="busy()">Send request</button>
+            </form>
+          }
+
+          @if (panel() === 'assessment') {
+            <form class="panel" [formGroup]="assessmentForm" (ngSubmit)="submitAssessment()">
+              <label class="form-label" for="damageDescription">Damage assessment</label>
+              <textarea id="damageDescription" rows="4" formControlName="damageDescription"></textarea>
+              @if (assessmentForm.controls.damageDescription.touched && assessmentForm.controls.damageDescription.invalid) {
+                <span class="field-error">Describe the damage in at least 10 characters.</span>
+              }
+
+              <label class="form-label" for="assessedAmount">Assessed amount</label>
+              <input id="assessedAmount" type="number" min="0" step="0.01" formControlName="assessedAmount" />
+
+              <label class="form-label" for="recommendation">Recommendation</label>
+              <select id="recommendation" formControlName="recommendation">
+                <option value="Approve">Approve</option>
+                <option value="Reject">Reject</option>
+              </select>
+
+              <label class="form-label" for="assessmentRemarks">Remarks</label>
+              <textarea id="assessmentRemarks" rows="2" formControlName="remarks"></textarea>
+
+              <button type="submit" class="btn btn-primary btn-sm btn-block" [disabled]="busy()">Save assessment</button>
+            </form>
+          }
+
+          @if (panel() === 'decision') {
+            <form class="panel" [formGroup]="decisionForm" (ngSubmit)="submitDecision()">
+              <label class="form-label" for="decisionType">Decision</label>
+              <select id="decisionType" formControlName="decisionType">
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+
+              @if (decisionForm.controls.decisionType.value === 'Approved') {
+                <label class="form-label" for="approvedAmount">Approved amount</label>
+                <input id="approvedAmount" type="number" min="0" step="0.01" formControlName="approvedAmount" />
+                <span class="hint">Maximum {{ data.estimatedLoss | money: data.market }} (the estimated loss).</span>
+              }
+
+              <label class="form-label" for="decisionRemarks">Remarks</label>
+              <textarea id="decisionRemarks" rows="3" formControlName="remarks"></textarea>
+              @if (decisionForm.controls.remarks.touched && decisionForm.controls.remarks.invalid) {
+                <span class="field-error">Record the reason for the decision.</span>
+              }
+
+              <button type="submit" class="btn btn-primary btn-sm btn-block" [disabled]="busy()">Record decision</button>
+            </form>
+          }
+
+          @if (panel() === 'settlement') {
+            <form class="panel" [formGroup]="settlementForm" (ngSubmit)="submitSettlement()">
+              <label class="form-label" for="settlementAmount">Settlement amount</label>
+              <input id="settlementAmount" type="number" min="0.01" step="0.01" formControlName="settlementAmount" />
+              <span class="hint">Cannot exceed the approved amount of {{ data.approvedAmount | money: data.market }}.</span>
+
+              <label class="form-label" for="settlementDate">Settlement date</label>
+              <input id="settlementDate" type="date" formControlName="settlementDate" [max]="today" />
+
+              <label class="form-label" for="settlementRemarks">Remarks</label>
+              <textarea id="settlementRemarks" rows="2" formControlName="remarks"></textarea>
+
+              <button type="submit" class="btn btn-primary btn-sm btn-block" [disabled]="busy()">Record settlement</button>
+            </form>
+          }
+
+          @if (panel() === 'document') {
+            <div class="panel">
+              <label class="form-label" for="file">Document</label>
+              <input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx" (change)="onFileSelected($event)" />
+              <span class="hint">PDF, JPG, PNG or DOCX. Maximum 10 MB.</span>
+              <button type="button" class="btn btn-primary btn-sm btn-block" [disabled]="busy() || !selectedFile()" (click)="upload()">
+                Upload
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Figures</h2></div>
+        <div class="card-body">
+          <dl class="data-list figures">
+            <dt>Estimated</dt>
+            <dd>{{ data.estimatedLoss | money: data.market }}</dd>
+            <dt>Approved</dt>
+            <dd>{{ data.approvedAmount | money: data.market }}</dd>
+            <dt>Settled</dt>
+            <dd>{{ data.settlementAmount | money: data.market }}</dd>
+          </dl>
+        </div>
+      </div>
+    </aside>
+  </div>
+}

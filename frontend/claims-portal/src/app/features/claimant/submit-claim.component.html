@@ -1,0 +1,88 @@
+<div class="page-head">
+  <div>
+    <h1>Report a new incident</h1>
+    <p>Give us the facts and an estimated loss. A claims officer will review the claim and may ask for more details.</p>
+  </div>
+</div>
+
+<div class="card" style="max-width: 880px">
+  <div class="card-body">
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="market">Market</label>
+          <input id="market" type="text" [value]="market ?? ''" disabled />
+          <span class="hint">Your claims are always submitted in your home market.</span>
+        </div>
+
+        <div class="form-field">
+          <label for="claimType">Claim type</label>
+          <select id="claimType" formControlName="claimType">
+            @for (type of types; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="incidentDate">Incident date</label>
+          <input id="incidentDate" type="date" formControlName="incidentDate" [max]="today" />
+          @if (form.controls.incidentDate.touched && form.controls.incidentDate.invalid) {
+            <span class="field-error">Choose the incident date.</span>
+          }
+          @if (errorFor('IncidentDate')) {
+            <span class="field-error">{{ errorFor('IncidentDate') }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="estimatedLoss">Estimated loss</label>
+          <input id="estimatedLoss" type="number" min="0" step="0.01" formControlName="estimatedLoss" />
+          @if (form.controls.estimatedLoss.touched && form.controls.estimatedLoss.invalid) {
+            <span class="field-error">Enter an amount of 0 or more.</span>
+          }
+          @if (errorFor('EstimatedLoss')) {
+            <span class="field-error">{{ errorFor('EstimatedLoss') }}</span>
+          }
+        </div>
+
+        <div class="form-field full">
+          <label for="location">Incident location</label>
+          <input id="location" type="text" formControlName="location" placeholder="Street, suburb, city" />
+          @if (form.controls.location.touched && form.controls.location.invalid) {
+            <span class="field-error">Enter where the incident happened.</span>
+          }
+          @if (errorFor('Location')) {
+            <span class="field-error">{{ errorFor('Location') }}</span>
+          }
+        </div>
+
+        <div class="form-field full">
+          <label for="description">What happened?</label>
+          <textarea
+            id="description"
+            formControlName="description"
+            rows="6"
+            placeholder="Describe the incident, the damage and any third parties involved."></textarea>
+          @if (form.controls.description.touched && form.controls.description.invalid) {
+            <span class="field-error">Describe the incident in at least 10 characters.</span>
+          }
+          @if (errorFor('Description')) {
+            <span class="field-error">{{ errorFor('Description') }}</span>
+          }
+        </div>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert-error" style="margin-top: 16px">{{ error() }}</div>
+      }
+
+      <div class="row" style="margin-top: 20px">
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Submitting…' : 'Submit claim' }}
+        </button>
+        <a class="btn btn-secondary" routerLink="/claimant/claims">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>

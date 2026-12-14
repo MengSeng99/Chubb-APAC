@@ -1,0 +1,79 @@
+<div class="page-head">
+  <div>
+    <h1>Officer dashboard</h1>
+    <p>
+      {{ user()?.fullName }} · {{ user()?.market }} market. Pick up new claims from the inbox, then assess and decide them.
+    </p>
+  </div>
+  <a class="btn btn-primary" routerLink="/officer/inbox">Open claims inbox</a>
+</div>
+
+@if (loading()) {
+  <app-loading label="Loading your workload…" />
+} @else if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+} @else {
+  <div class="grid-4">
+    <div class="stat accent">
+      <span class="stat-label">My active claims</span>
+      <span class="stat-value">{{ myActive().length }}</span>
+      <span class="stat-note">Assigned to you and open</span>
+    </div>
+    <div class="stat warn">
+      <span class="stat-label">Needs my action</span>
+      <span class="stat-value">{{ myAwaiting().length }}</span>
+      <span class="stat-note">Awaiting response or decision</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Market active claims</span>
+      <span class="stat-value">{{ summary()?.activeClaims ?? 0 }}</span>
+      <span class="stat-note">{{ user()?.market }} market pipeline</span>
+    </div>
+    <div class="stat good">
+      <span class="stat-label">My estimated exposure</span>
+      <span class="stat-value">{{ (workload()?.activeEstimatedExposure ?? 0) | money: user()?.market }}</span>
+      <span class="stat-note">Estimated loss on your active claims</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>My active claims</h2>
+      <a class="btn btn-secondary btn-sm" routerLink="/officer/assigned">All assigned claims</a>
+    </div>
+
+    <div class="card">
+      @if (myActive().length === 0) {
+        <app-empty-state title="No active claims assigned" message="Pick up a claim from the inbox to start working on it." />
+      } @else {
+        <app-claims-table [claims]="myActive()" />
+      }
+    </div>
+  </div>
+
+  <div class="section grid-3">
+    <div class="card">
+      <div class="card-body">
+        <span class="stat-label">Awaiting information</span>
+        <p class="stat-value">{{ summary()?.awaitingInformation ?? 0 }}</p>
+        <p class="stat-note">{{ user()?.market }} market claims where the claimant must respond</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <span class="stat-label">Awaiting assessment</span>
+        <p class="stat-value">{{ summary()?.awaitingAssessment ?? 0 }}</p>
+        <p class="stat-note">{{ user()?.market }} market claims in assessment</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <span class="stat-label">Approved, not yet settled</span>
+        <p class="stat-value">{{ summary()?.approvedClaims ?? 0 }}</p>
+        <p class="stat-note">
+          Exposure {{ (summary()?.approvedButUnsettledExposure ?? 0) | money: user()?.market }}
+        </p>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,93 @@
+<div class="page-head">
+  <div>
+    <h1>Outstanding exposure</h1>
+    <p>Where the portfolio is financially exposed today, by market. Amounts use each market's local currency.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 20px">
+  <div class="card-body">
+    <app-dashboard-filter (filterChange)="load($event)" />
+  </div>
+</div>
+
+@if (loading()) {
+  <app-loading label="Calculating exposure…" />
+} @else if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+} @else {
+  @let data = summary()!;
+  <div class="grid-3">
+    <div class="stat accent">
+      <span class="stat-label">Outstanding estimated exposure</span>
+      <span class="stat-value">{{ data.outstandingEstimatedExposure | money: null }}</span>
+      <span class="stat-note">Sum of estimated losses on claims in progress (not approved)</span>
+    </div>
+    <div class="stat warn">
+      <span class="stat-label">Approved but unsettled</span>
+      <span class="stat-value">{{ data.approvedButUnsettledExposure | money: null }}</span>
+      <span class="stat-note">Approved amounts that are not yet paid</span>
+    </div>
+    <div class="stat good">
+      <span class="stat-label">Settled amount</span>
+      <span class="stat-value">{{ data.settledAmount | money: null }}</span>
+      <span class="stat-note">Recorded settlement amounts</span>
+    </div>
+  </div>
+
+  <div class="section card">
+    <div class="card-head"><h2>Exposure by market</h2></div>
+    @if (markets().length === 0) {
+      <app-empty-state title="No exposure data" message="No claims match the selected filters." />
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Market</th>
+              <th>Claims</th>
+              <th>Active</th>
+              <th>Outstanding estimated</th>
+              <th>Approved unsettled</th>
+              <th>Settled</th>
+              <th style="width: 180px">Share of estimate</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of markets(); track row.market) {
+              <tr>
+                <td><strong>{{ row.market }}</strong></td>
+                <td>{{ row.totalClaims }}</td>
+                <td>{{ row.activeClaims }}</td>
+                <td>{{ row.outstandingEstimatedExposure | money: row.market }}</td>
+                <td>{{ row.approvedButUnsettledExposure | money: row.market }}</td>
+                <td>{{ row.settledAmount | money: row.market }}</td>
+                <td>
+                  <div class="bar-track">
+                    <div class="bar-fill" [style.width]="barWidth(row.outstandingEstimatedExposure)"></div>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <div class="section card">
+    <div class="card-head"><h2>How these figures are calculated</h2></div>
+    <div class="card-body">
+      <dl class="data-list">
+        <dt>Outstanding estimated exposure</dt>
+        <dd>Sum of estimated loss for claims in Submitted, Under review, Awaiting information or Assessment. Approved claims are excluded to avoid double counting.</dd>
+        <dt>Approved but unsettled exposure</dt>
+        <dd>Sum of approved amounts for claims in Approved status that have no settlement receipt yet.</dd>
+        <dt>Settled amount</dt>
+        <dd>Sum of recorded settlement amounts for claims in Settled status.</dd>
+        <dt>Scope</dt>
+        <dd>Indicative operational indicators. Not actuarial reserves: no IBNR provision, no discounting and no investment income.</dd>
+      </dl>
+    </div>
+  </div>
+}

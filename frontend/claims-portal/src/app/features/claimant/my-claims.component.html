@@ -1,0 +1,57 @@
+<div class="page-head">
+  <div>
+    <h1>My claims</h1>
+    <p>Filter your claims by status, type or claim number. Open a claim to upload documents or respond to requests.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/claimant/claims/new">Submit a new claim</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="filters" (ngSubmit)="apply()" class="toolbar">
+      <div class="form-field">
+        <label for="status">Status</label>
+        <select id="status" formControlName="status">
+          <option value="">All statuses</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="claimType">Claim type</label>
+        <select id="claimType" formControlName="claimType">
+          <option value="">All types</option>
+          @for (type of types; track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="search">Search</label>
+        <input id="search" type="search" formControlName="search" placeholder="Claim number or description" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Apply filters</button>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="reset()">Reset</button>
+    </form>
+  </div>
+</div>
+
+<div class="section">
+  <div class="card">
+    @if (loading()) {
+      <app-loading label="Loading claims…" />
+    } @else if (error()) {
+      <div class="card-body"><div class="alert alert-error">{{ error() }}</div></div>
+    } @else if (claims().length === 0) {
+      <app-empty-state title="No claims match" message="Change the filters, or submit a new claim to report an incident." />
+    } @else {
+      <app-claims-table [claims]="claims()" [showClaimant]="false" />
+      <app-pagination
+        [page]="page()"
+        [totalPages]="totalPages()"
+        [totalCount]="totalCount()"
+        (pageChange)="load($event)" />
+    }
+  </div>
+</div>

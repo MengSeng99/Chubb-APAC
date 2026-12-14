@@ -1,0 +1,70 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">C</span>
+      <div>
+        <strong>Chubb APAC</strong>
+        <small>Claims Platform</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      @for (item of nav(); track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" class="nav-link">{{ item.label }}</a>
+      }
+    </nav>
+
+    <div class="sidebar-foot">
+      @if (user(); as currentUser) {
+        <div class="user-block">
+          <span class="avatar">{{ currentUser.fullName.charAt(0) }}</span>
+          <div>
+            <strong>{{ currentUser.fullName }}</strong>
+            <small>{{ roleLabel(currentUser.role) }}{{ currentUser.market ? ' · ' + currentUser.market : '' }}</small>
+          </div>
+        </div>
+      }
+      <button type="button" class="btn btn-secondary btn-block" (click)="logout()">Sign out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="eyebrow">{{ roleLabel(user()?.role ?? 'Claimant') }} workspace</span>
+        <span class="muted">{{ user()?.email }}</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary btn-sm notification-button" (click)="toggleNotifications()">
+          Notifications
+          @if (unread() > 0) {
+            <span class="count">{{ unread() }}</span>
+          }
+        </button>
+
+        @if (showNotifications()) {
+          <div class="notification-panel">
+            <div class="notification-head">
+              <strong>Notifications</strong>
+              <span class="muted">Created by the background worker</span>
+            </div>
+            @for (item of notificationsList().slice(0, 8); track item.id) {
+              <div class="notification-item">
+                <strong>{{ item.title }}</strong>
+                <p>{{ item.message }}</p>
+                <small>{{ item.createdAtUtc | date: 'dd MMM yyyy, HH:mm' }}</small>
+              </div>
+            } @empty {
+              <p class="notification-empty">No notifications yet.</p>
+            }
+          </div>
+        }
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
