@@ -2,7 +2,8 @@
 
 Chubb APAC Fullstack Developer assessment.
 Package: `Chubb_APAC_Fullstack_Developer_Assessment_Submission.zip`.
-Source commit: `841d1d4` on `main` of <https://github.com/MengSeng99/Chubb-APAC>.
+Source commit: `HEAD` of `main` in <https://github.com/MengSeng99/Chubb-APAC> at the time of
+packaging; the commit hash is also recorded in the Git log.
 
 ## 1. What is in the package
 
@@ -35,7 +36,7 @@ files are included.
 
 ### Deliverables
 
-- [x] Source code included (162 files).
+- [x] Source code included (163 files, including this checklist).
 - [x] Backend and frontend included.
 - [x] README completed, with objectives, installation, run, configuration and limitations.
 - [x] Architecture documentation completed, with a Mermaid diagram.
