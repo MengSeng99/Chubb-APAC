@@ -139,12 +139,16 @@ The login page also has one-click buttons for a claimant, an officer and the man
 ```bash
 DOTNET_ROLL_FORWARD=LatestMajor dotnet test tests/Claims.UnitTests/Claims.UnitTests.csproj
 DOTNET_ROLL_FORWARD=LatestMajor dotnet test tests/Claims.IntegrationTests/Claims.IntegrationTests.csproj
+
+cd frontend/claims-portal
+npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
 Last run on this machine:
 
 - `Claims.UnitTests`: 33 passed
 - `Claims.IntegrationTests`: 31 passed
+- Portal specs: 23 passed
 
 The integration tests host the real API, middleware and MediatR handlers against an
 in-memory SQLite database and a temporary storage folder. They do not touch LocalDB.
@@ -205,9 +209,9 @@ verified.
 - Optimistic concurrency uses SQL Server `rowversion`; the client never sends it back.
 - No refresh tokens, password reset, user administration or audit export.
 - Accessibility was considered (labels, focus states, table headers) but not audited.
-- The portal has no automated unit tests. `npm test` is not usable as shipped: there are no
-  `.spec.ts` files, so the Angular test builder stops with `TS18003`. All automated coverage is
-  in the .NET test projects; the portal is covered by the browser walkthrough only.
+- The portal has a small unit-test suite only. 23 specs cover the format helpers, the money
+  pipe and the status badge. There are no specs for the pages, the services or the guards, and
+  no end-to-end suite.
 
 ## Security notes
 

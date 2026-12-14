@@ -77,7 +77,7 @@ Run on the exported package (not on the original working copy) on 14 December 20
 | Integration tests | `dotnet test tests/Claims.IntegrationTests/Claims.IntegrationTests.csproj` | 31 passed, 0 failed |
 | Portal packages | `npm ci` | 951 packages installed, exit 0 |
 | Portal build | `npx ng build` | Succeeded, 436.35 kB initial bundle |
-| Portal tests | `npx ng test --watch=false` | Fails: `TS18003`, no `.spec.ts` files exist |
+| Portal tests | `npx ng test --watch=false --browsers=ChromeHeadless` | 23 passed, 0 failed |
 | Fresh-clone run | API against LocalDB, portal in a browser | Seeded 13 users and 14 claims; 32 API checks passed; dashboard, exposure, claim detail and an officer action worked |
 
 Not verified:
@@ -123,4 +123,4 @@ Not verified:
 | Operational exposure | Implemented | `GetDashboardSummaryQuery`, `ExposureByMarketQuery.cs`, `manager/exposure.component.html` | Outstanding estimated exposure excludes approved claims; approved-but-unsettled and settled are separate; no FX conversion, stated in the UI |
 | Asynchronous processing | Partial (by design) | `Infrastructure/Outbox/OutboxPublisher.cs`, `OutboxEvents` table, `Notifications` endpoint and panel | Transactional outbox with a 3-second poller that writes in-app notifications; no Kafka or email, documented as deferred |
 | Frontend integration | Implemented | `frontend/claims-portal/src/app/core/*`, `features/*`, `app.routes.ts` | Standalone components, Router guards, reactive forms, HttpClient interceptor, role-based navigation; all API calls go through the real backend |
-| Automated testing | Partial | `tests/Claims.UnitTests` (33), `tests/Claims.IntegrationTests` (31) | Backend only. No Angular specs and no end-to-end suite; `ng test` cannot run as shipped |
+| Automated testing | Partial | `tests/Claims.UnitTests` (33), `tests/Claims.IntegrationTests` (31), `frontend/claims-portal/src/app/**/*.spec.ts` (23) | Backend and small unit specs for the portal helpers and one shared component. No specs for pages, services or guards, and no end-to-end suite |
