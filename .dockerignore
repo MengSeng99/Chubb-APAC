@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.angular
+**/storage
+.git
+**/.vs
+**/*.user
+**/*.log

@@ -1,0 +1,28 @@
+# .NET build output
+**/bin/
+**/obj/
+*.user
+.vs/
+
+# Angular
+**/node_modules/
+**/dist/
+.angular/
+
+# Local runtime data
+backend/Claims.API/storage/
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Logs and editor files
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
