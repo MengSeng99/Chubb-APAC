@@ -22,6 +22,54 @@ This journal is a record of decisions and evidence, not a chat transcript. The t
 keep verbatim prompts, so where a detail of the conversation is uncertain I say so rather
 than reconstructing it.
 
+## What I asked the AI
+
+The tool does not keep verbatim prompts, so these are the instructions I gave, in my own
+words, grouped by phase. They are not quotes.
+
+**Constraints, before any code**
+
+- Build a take-home for the Chubb APAC brief: .NET 8 API, Angular 19 portal, SQL Server,
+  modular monolith. No microservices, no extra infrastructure.
+- Use these folder names and this project split: Claims.API, Claims.Application,
+  Claims.Domain, Claims.Infrastructure, plus unit and integration test projects.
+- Seed realistic demo data for six markets. No hard-coded fake responses in the UI.
+- Do not tell me a feature or a test passes unless you ran it. Mark gaps as gaps.
+
+**Design**
+
+- Model the claim as an aggregate with methods for each workflow action, and keep the status
+  rules inside it. Give me a status history table and domain events.
+- Define exposure clearly: active estimated loss, approved but unsettled, and settled, with no
+  double counting. Six currencies, so do not convert totals; show ISO codes instead.
+- Authorise at two levels: role on the controller, row and market scope in the handler. Lists
+  must apply the same scope in SQL.
+- Use an outbox table and a polling publisher for notifications. No Kafka.
+
+**Build**
+
+- Write the EF Core configuration, migration and seeder. Use `Guid` keys.
+- Write the MediatR handlers, FluentValidation validators and ProblemDetails error handling.
+- Scaffold the Angular app: standalone components, lazy routes, guards, interceptor, reactive
+  forms, signals, a role-aware shell, claim list, detail, dashboards and exposure.
+- Write unit tests for the lifecycle and access rules and integration tests through the real
+  HTTP pipeline.
+
+**Review and correction**
+
+- Review this handler for missing access checks.
+- These three tests fail; tell me whether the code or the assertion is wrong before you change
+  either.
+- This endpoint returns 409 when I create a claim. Find the cause.
+- The demo steps failed at this point. Explain why, and fix the guide rather than the API.
+- Check that every statement in this document matches code that exists.
+- Add tests so `ng test` passes, then update the README limitation. Keep it small.
+
+**Packaging**
+
+- Export only committed files, check the archive for ignored or secret files, and run the
+  build and the tests on the exported copy, not on my working copy.
+
 ## What I accepted, changed and rejected
 
 | Area | Suggestion | Outcome | Reason |

@@ -229,6 +229,8 @@ verified.
 
 ## Documentation
 
+- [Solution write-up](docs/solution-write-up.md) - approach, decomposition and trade-offs
+- [Requirements traceability](docs/requirements-traceability.md) - brief to code
 - [Architecture](docs/architecture.md)
 - [Database design](docs/database-design.md)
 - [API documentation](docs/api-documentation.md)
